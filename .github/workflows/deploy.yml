@@ -37,8 +37,10 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          # FTPS у Hostinger зависал на подключении (Timeout control socket) — используем обычный FTP
-          protocol: ftp
+          # шифрованное соединение; FTP_SERVER = ftp.fiatlab.com (адрес сайта за CDN FTP не принимает)
+          protocol: ftps
+          # сертификат FTP-сервера Hostinger может быть выписан на другое имя
+          security: loose
           # FTP-аккаунт уже открывается в папке сайта
           server-dir: ./
           # папку data/ (база, ключ ведущего, картинки драфтов) выкладка не трогает никогда
