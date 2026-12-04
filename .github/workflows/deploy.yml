@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Проверка — ключа ведущего и данных нет в репозитории
         run: |
@@ -37,9 +37,8 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          # у FTP-сервера Hostinger сертификат часто выписан не на имя, по которому подключаемся
-          security: loose
+          # FTPS у Hostinger зависал на подключении (Timeout control socket) — используем обычный FTP
+          protocol: ftp
           # FTP-аккаунт уже открывается в папке сайта
           server-dir: ./
           # папку data/ (база, ключ ведущего, картинки драфтов) выкладка не трогает никогда
