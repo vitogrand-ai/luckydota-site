@@ -44,12 +44,13 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           cat > "$RUNNER_TEMP/lftp.cmd" <<EOF
+          debug -t -o "$RUNNER_TEMP/debug.txt" 3
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate no
           set ftp:passive-mode true
           set net:timeout 20
-          set net:max-retries 3
+          set net:max-retries 2
           set net:reconnect-interval-base 5
           set cmd:fail-exit true
           open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
@@ -66,5 +67,9 @@ jobs:
             cat "$RUNNER_TEMP/out.txt"
             # последние строки ошибки — в краткий отчёт запуска (секреты GitHub сам заменяет на ***)
             echo "::error::$(tail -n 6 "$RUNNER_TEMP/out.txt" | tr '\n' ' ' | cut -c1-900)"
+            # ответы сервера с ошибками (коды 4xx/5xx) и ошибки соединения — причина видна без полного журнала
+            echo "::error::Ответы сервера: $(grep -E '<--- [45][0-9][0-9]|\*\*\*\* ' "$RUNNER_TEMP/debug.txt" 2>/dev/null | grep -v PASS | tail -n 8 | tr '\n' ' ' | cut -c1-1500)"
+            # формат логина без самого логина: у Hostinger он вида u123456789.имя
+            echo "::error::Логин: длина ${#FTP_USERNAME}, точка: $([[ "$FTP_USERNAME" == *.* ]] && echo есть || echo нет), начало u+цифры: $([[ "$FTP_USERNAME" =~ ^u[0-9]+ ]] && echo да || echo нет), пробелы: $([[ "$FTP_USERNAME" =~ [[:space:]] ]] && echo есть || echo нет)"
             exit 1
           fi
