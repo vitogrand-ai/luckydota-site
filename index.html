@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="/shim.js"></script></head><body><title>LuckyDraft Турнир</title>
+<link rel="stylesheet" href="site.css">
+<style>
+  :root { color-scheme: dark; }
+  body { background: var(--bg); }
+  .site-head { display: flex; align-items: center; gap: 14px; padding: 8px 0 4px; }
+  .site-head img { width: 40px; height: 40px; }
+  .site-head b { font-size: 18px; letter-spacing: .02em; }
+  .site-head span { margin-left: auto; color: var(--mut); font-size: 12px; }
+  .site-maps { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 11px; color: var(--mut); }
+  #tabTourS .preview iframe { pointer-events: auto; }
+  .sp-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .sp-bar input { flex: 1 1 220px; background: #0b0e12; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
+  #spBaskets button[data-b]:not([data-b="0"]) { min-width: 34px; font-weight: 800; color: #111; background: var(--bc); opacity: .55; }
+  #spBaskets button.on { opacity: 1 !important; box-shadow: inset 0 0 0 2px #fff; }
+  #spSeasons button small { color: var(--mut); margin-left: 3px; }
+  .sp-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  #spTable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #spTable th { position: sticky; top: 0; background: #1d242d; color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 8px; white-space: nowrap; }
+  #spTable th.s { cursor: pointer; user-select: none; } #spTable th.s:hover { color: var(--text); }
+  #spTable th.up::after { content: ' ▲'; color: var(--acc); } #spTable th.down::after { content: ' ▼'; color: var(--acc); }
+  #spTable td { padding: 7px 8px; border-top: 1px solid #1c232c; white-space: nowrap; }
+  #spTable td.nk { border-left: 5px solid var(--bc); font-weight: 700; }
+  #spTable td.n { color: var(--mut); text-align: right; }
+  #spTable td.c { text-align: center; }
+  #spTable .tours { display: flex; gap: 4px; }
+  #spTable .tours i { font-style: normal; font-weight: 800; font-size: 12px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #26303b; color: #c9d0da; }
+  #spTable .tours i.me { background: var(--acc); color: #111; }
+  .tabs .draft-btn { text-decoration: none; font-size: 13px; margin-left: auto; display: flex; align-items: center; gap: 7px; background: #d4304b; color: #fff; border-radius: 8px; margin-bottom: 5px; padding: 5px 14px 5px 8px; font-weight: 800; letter-spacing: .02em; }
+  .tabs .draft-btn img { width: 20px; height: 20px; border-radius: 4px; }
+  .tabs .draft-btn:hover { filter: brightness(1.12); }
+  .tabs .draft-btn.on { background: #d4304b; color: #fff; border-bottom-color: transparent; box-shadow: 0 0 0 2px #f2c14e; }
+  body.draft-on { overflow: hidden; }
+  #draftFrame { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; border: 0; background: #170d11; z-index: 40; }
+  @media (max-width: 700px) { .ld3 .ar-teams, .ar-teams { grid-template-columns: 1fr 1fr !important; } .ar-groups { grid-template-columns: 1fr; } }
+</style>
+
+<div class="site-head"><img src="logos/win.png" alt=""><b>LUCKY DOTA</b><span id="siteStatus">загрузка…</span></div>
+<div class="tabs" id="tabs">
+  <button data-tab="tabPlayers">Doka2players</button><button data-tab="tabLD1">LuckyDraft 1</button><button data-tab="tabLD2">LuckyDraft 2</button>
+  <button data-tab="tabLD3" class="on">LuckyDraft 3</button><button data-tab="tabTourS">Group Stage</button>
+  <a class="draft-btn" data-hop href="/draft/" target="_top"><img src="logos/luckydraft.png" alt="">LuckyDraft</a>
+</div>
+
+<div id="tabLD3"><div id="ld3Box" class="ar ld3"></div></div>
+<div id="tabTourS" hidden><div class="preview"><iframe src="hud.html?preview&tourpreview" title="Групповой этап"></iframe></div></div>
+<div id="tabPO" hidden><div id="poBox" class="ar"></div></div>
+<div id="tabPlayers" hidden>
+  <div class="card">
+    <div class="sp-bar"><input id="spSearch" placeholder="Поиск: ник или команда"><span id="spCount" class="pl-mut"></span></div>
+    <div class="sp-bar"><span class="pl-lab">Турнир</span><div class="seg" id="spSeasons"></div></div>
+    <div class="sp-bar"><span class="pl-lab">Команды</span><div class="seg sp-teams" id="spTeamsSeg"></div></div>
+    <div class="sp-bar"><span class="pl-lab">Корзина</span><div class="seg" id="spBaskets"><button data-b="0">Все</button><button data-b="1" style="--bc:#b6d7a8">1</button><button data-b="2" style="--bc:#a4c2f4">2</button><button data-b="3" style="--bc:#ffe599">3</button><button data-b="4" style="--bc:#f9cb9c">4</button><button data-b="5" style="--bc:#f4cccc">5</button></div></div>
+    <div class="sp-wrap"><table id="spTable"></table></div>
+  </div>
+</div>
+<div id="tabLD1" hidden><div id="ld1Box" class="ar"></div></div>
+<div id="tabLD2" hidden><div id="ld2Box" class="ar"></div></div>
+
+<script src="teams.js"></script>
+<script src="tour-core.js"></script>
+<script src="po-core.js"></script>
+<script src="players.js"></script>
+<script src="archive.js"></script>
+<script src="archive-panel.js"></script>
+<script src="ld3-panel.js"></script>
+<script src="site.js"></script>
+<script>
+// переход между сайтом турнира и драфтом в той же вкладке; если страница не может сменить вкладку (так бывает при входе в claude.ai) — открываем в новой
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a[data-hop]"); if (!a) return;
+  e.preventDefault();
+  var url = a.href, gone = false;
+  window.addEventListener("pagehide", function () { gone = true; }, { once: true });
+  try { window.top.location.href = url; } catch (err) {}
+  setTimeout(function () { if (!gone && !document.hidden) window.open(url, "_blank", "noopener"); }, 900);
+});
+</script>
+</body></html>

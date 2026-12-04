@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>LuckyDraft HUD — оверлей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Fira+Sans:wght@500;600;700;800&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<link href="tour.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { width: 100vw; height: 100vh; }
+  /* Сцена всегда 1080 «пикселей» по высоте, ширина — по пропорциям окна.
+     Плашки привязаны к центру, как верхняя панель Dota, поэтому подходят и для 16:9, и для 16:10. */
+  #stage { position: absolute; left: 0; top: 0; height: 1080px; transform-origin: 0 0; }
+  body.preview #stage { background: #05070a url(preview-bg.jpg) center top / auto 100% no-repeat; }
+
+  .side { position: absolute; top: 6px; }
+  .side.left  { transform-origin: 100% 0; }
+  .side.right { transform-origin: 0 0; }
+
+  .plate { position: relative; display: flex; align-items: flex-start; gap: 10px;
+           transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
+  .right .plate { flex-direction: row-reverse; }
+  #stage.hidden .plate { opacity: 0; transform: translateY(-30px); }
+
+  /* эмблема — ближе к верхней панели игры */
+  .embwrap { display: flex; flex-direction: column; width: 108px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+  .emb { width: 108px; height: 108px; box-sizing: border-box; overflow: hidden;
+         border: 2px solid var(--acc); background: #0c0f14; display: grid; place-items: center; }
+  .emb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .emb .ini { font: 700 52px/1 Oswald, 'Arial Narrow', sans-serif; color: var(--acc); }
+
+  .name { height: 20px; padding: 0 4px; display: none; align-items: center; justify-content: center; box-sizing: border-box;
+          background: rgba(8,10,14,.92); border-bottom: 2px solid var(--acc);
+          font: 600 13px/1 Oswald, 'Arial Narrow', sans-serif; letter-spacing: .04em; text-transform: uppercase;
+          color: #f2f4f7; white-space: nowrap; overflow: hidden; }
+  .name span { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #stage.names .name { display: flex; }
+
+  /* счётчик побед — снаружи от эмблемы: слева у левой команды, справа у правой */
+  /* до 3 значков в столбик снизу вверх вдоль эмблемы; больше — следующий столбик наружу */
+  .wins { --ws: 30px; display: grid; grid-template-rows: repeat(3, var(--ws)); grid-auto-columns: var(--ws);
+          row-gap: calc(var(--ws) * .3); column-gap: calc(var(--ws) * .2); }
+  .win { width: var(--ws); height: var(--ws); display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+  .win.pop { animation: pop .7s cubic-bezier(.2,.8,.2,1); }
+
+  .plate.winner .emb { animation: glow 1.8s ease-in-out infinite; }
+  .plate.winner .name { background: var(--acc); }
+  .plate.loser .embwrap { filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)) saturate(.45) brightness(.75); }
+
+  @keyframes pop  { 0% { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.8); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 var(--acc); } 50% { box-shadow: 0 0 18px 2px var(--acc); } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="tour"></div>
+  <div class="side left" id="sideL">
+    <div class="plate">
+      <div class="wins"></div>
+      <div class="embwrap"><div class="emb"></div><div class="name"><span></span></div></div>
+    </div>
+  </div>
+  <div class="side right" id="sideR">
+    <div class="plate">
+      <div class="wins"></div>
+      <div class="embwrap"><div class="emb"></div><div class="name"><span></span></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="hud-core.js"></script>
+<script src="teams.js"></script>
+<script src="tour-core.js"></script>
+<script src="tour-view.js"></script>
+<script>
+(function () {
+  if (/[?&]preview/.test(location.search)) document.body.classList.add('preview');
+
+  var WIN_ICON = 'logos/win.png';
+  var stage = document.getElementById('stage');
+  var sides = [document.getElementById('sideL'), document.getElementById('sideR')];
+  var prevWins = null;
+  var cur = null;
+
+  function fit() {
+    var k = window.innerHeight / 1080;
+    stage.style.width = (window.innerWidth / k) + 'px';
+    stage.style.transform = 'scale(' + k + ')';
+  }
+  window.addEventListener('resize', function () { fit(); if (cur) fitNames(); var te = document.getElementById('tour'); if (te && window.LuckyTourView) LuckyTourView.fit(te); });
+  fit();
+
+  function fitNames() {
+    sides.forEach(function (el) {
+      var box = el.querySelector('.name'), s = box.querySelector('span');
+      var size = 13; s.style.fontSize = size + 'px';
+      while (s.scrollWidth > box.clientWidth - 8 && size > 8) { size--; s.style.fontSize = size + 'px'; }
+    });
+  }
+
+  function render(st) {
+    cur = st;
+    var info = LuckyHUD.status(st);
+    var order = st.swap ? [1, 0] : [0, 1];
+    var gap = +st.gap || 0;
+
+    stage.classList.toggle('hidden', !st.visible);
+    stage.classList.toggle('names', !!st.showName);
+
+    for (var side = 0; side < 2; side++) {
+      var ti = order[side];
+      var team = st.teams[ti];
+      var el = sides[side];
+      var plate = el.querySelector('.plate');
+
+      el.style.top = (+st.y || 0) + 'px';
+      if (side === 0) { el.style.right = 'calc(50% + ' + gap + 'px)'; el.style.left = ''; }
+      else { el.style.left = 'calc(50% + ' + gap + 'px)'; el.style.right = ''; }
+      el.style.transform = 'scale(' + (+st.scale || 1) + ')';
+      plate.style.setProperty('--acc', side ? st.colors.right : st.colors.left);
+
+      var name = team.name || ('Команда ' + (ti + 1));
+      el.querySelector('.name span').textContent = name;
+
+      var emb = el.querySelector('.emb');
+      var key = team.logo ? team.logo : 'ini:' + name;
+      if (emb.dataset.key !== key) {
+        emb.dataset.key = key;
+        emb.innerHTML = '';
+        if (team.logo) {
+          var img = new Image(); img.src = team.logo; img.alt = ''; emb.appendChild(img);
+        } else {
+          var ini = document.createElement('div'); ini.className = 'ini';
+          ini.textContent = (name.trim()[0] || '?').toUpperCase();
+          emb.appendChild(ini);
+        }
+      }
+
+      // значки побед: по одному на каждую выигранную карту
+      var grew = prevWins && team.wins > prevWins[ti];
+      var wins = el.querySelector('.wins');
+      wins.style.setProperty('--ws', (+st.winSize || 30) + 'px');
+      wins.innerHTML = '';
+      var cols = Math.max(1, Math.ceil(team.wins / 3));
+      for (var w = 0; w < team.wins; w++) {
+        var ic = new Image(); ic.src = WIN_ICON; ic.alt = ''; ic.className = 'win';
+        var c = Math.floor(w / 3);
+        ic.style.gridRow = String(3 - (w % 3));
+        ic.style.gridColumn = String(side === 0 ? cols - c : c + 1);
+        if (grew && w === team.wins - 1) ic.className += ' pop';
+        wins.appendChild(ic);
+      }
+
+      plate.classList.toggle('winner', info.winner === ti);
+      plate.classList.toggle('loser', info.winner >= 0 && info.winner !== ti);
+    }
+    prevWins = [st.teams[0].wins, st.teams[1].wins];
+    fitNames();
+  }
+
+  render(LuckyHUD.load());
+  LuckyHUD.subscribe(render);
+
+  // --- турнирная таблица на весь экран ---
+  var tourEl = document.getElementById('tour');
+  var forceTour = /[?&]tourpreview/.test(location.search);
+  var lastTourKey = '';
+  function renderTour(t) {
+    var on = forceTour || !!t.show, was = tourEl.classList.contains('on');
+    tourState = t;
+    if (window.hudOverlay && !forceTour) window.hudOverlay.setInteractive(!!t.show);   // в программе: таблица на экране — кнопки кликаются
+    // не перерисовываем, если ничего не поменялось (иначе окошки мигают при повторной отрисовке)
+    var key = JSON.stringify(t);
+    if (key === lastTourKey) return;
+    lastTourKey = key;
+    LuckyTourView.render(tourEl, t);
+    tourEl.classList.toggle('on', on);
+    stage.classList.toggle('tour-on', on);
+    if (on && !was && !forceTour) { tourEl.classList.add('anim'); setTimeout(function () { tourEl.classList.remove('anim'); }, 700); }
+  }
+  var tourState = null;
+  // клики по кнопкам «Драфт», L1/L2 и T (работают в программе, когда таблица на экране)
+  tourEl.addEventListener('click', function (e) {
+    var t = tourState; if (!t) return;
+    var btn = e.target.closest('button');
+    if (!btn) { if (e.target.classList.contains('dmodal') || e.target.classList.contains('rpop-back')) { t.draft = null; LuckyTour.save(t); renderTour(t); } return; }
+    if (btn.classList.contains('dclose')) t.draft = null;
+    else if (btn.dataset.t) t.draft = (t.draft && t.draft.t === btn.dataset.t) ? null : { t: btn.dataset.t };
+    else if (btn.dataset.n != null) {
+      var n = +btn.dataset.n, k = +btn.dataset.k;
+      t.draft = (t.draft && t.draft.n === n && !btn.classList.contains('dswitch')) ? null : { n: n, k: k };   // «Инфо» повторно — закрыть
+    } else return;
+    LuckyTour.save(t); renderTour(t);
+  });
+  // Esc — закрыть открытое окошко (состав, драфт, лобби)
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && tourState && tourState.draft) { tourState.draft = null; LuckyTour.save(tourState); renderTour(tourState); }
+  });
+  window.__tourRefresh = function () { renderTour(LuckyTour.load()); LuckyTourView.fit(tourEl); };
+  renderTour(LuckyTour.load());
+  LuckyTour.subscribe(renderTour);
+  // на всякий случай раз в секунду подгоняем высоту строк под экран (если окно меняло размер)
+  setInterval(function () { if (tourEl.classList.contains('on')) LuckyTourView.fit(tourEl); }, 1000);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+})();
+</script>
+</body>
+</html>

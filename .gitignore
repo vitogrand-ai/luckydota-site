@@ -1,0 +1,14 @@
+# Данные турнира и ключ ведущего живут только на сервере — в репозиторий не попадают
+data/*
+!data/.htaccess
+owner.key
+**/owner.key
+
+# Архивы и служебные файлы
+*.zip
+*.7z
+*.tar.gz
+.ftp-deploy-sync-state.json
+.DS_Store
+Thumbs.db
+node_modules/

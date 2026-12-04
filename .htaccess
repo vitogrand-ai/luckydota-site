@@ -1,0 +1,14 @@
+# LuckyDraft: адреса API ведут в api.php
+Options -Indexes
+DirectoryIndex index.html
+RewriteEngine On
+RewriteBase /
+RewriteRule ^api/(me|login|doc|col|asset)$ api.php?route=$1 [QSA,L]
+RewriteRule ^_blob/([0-9a-f]{24})$ api.php?route=blob&id=$1 [L]
+RewriteRule ^data(/|$) - [F]
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

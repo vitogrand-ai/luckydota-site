@@ -1,0 +1,213 @@
+/* Полноэкранная турнирная таблица (внутри #stage высотой 1080) */
+#tour { position: absolute; inset: 0; z-index: 10; display: flex; justify-content: center; overflow: hidden;
+        background:
+          radial-gradient(ellipse 60% 40% at 10% 0%, rgba(209,53,43,.18), transparent 70%),
+          radial-gradient(ellipse 60% 40% at 90% 100%, rgba(47,158,68,.14), transparent 70%),
+          rgba(11,13,17,.97);
+        opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s;
+        font-family: 'Inter', 'Fira Sans', 'Segoe UI', sans-serif; color: #eef1f5; }
+#tour.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+#tour.anim .tv { animation: tvIn .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes tvIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+#stage.tour-on .side { opacity: 0; transition: opacity .3s; }
+
+.tv { width: 1760px; max-width: calc(100% - 64px); padding-top: 40px; box-sizing: border-box; }
+
+/* шапка */
+.tv-head { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; }
+.tv-logo { width: 84px; height: 84px; display: block; }
+.tv-title { font: 700 30px/1 'PT Serif', Georgia, serif; color: #f4f1ea; }
+.tv-sub { font: 900 54px/1 'Inter', 'Fira Sans', 'Segoe UI', sans-serif; text-transform: uppercase; margin-top: 8px; letter-spacing: -.01em; }
+.tv-legend { margin-left: auto; margin-right: 6px; text-align: right; font-size: 18px; line-height: 1.55; color: #c9d0da; }
+.tv-legend .lg-h { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8d97a6; }
+.tv-legend b { color: #fff; font-weight: 800; }
+
+/* группы */
+.tv-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.tv-gname { font: 800 26px/1 'Inter', 'Fira Sans', sans-serif; text-transform: uppercase; margin: 0 0 10px 4px; display: flex; align-items: center; gap: 12px; }
+.tv-gname::before { content: ''; width: 13px; height: 13px; border-radius: 50%; background: var(--gc); box-shadow: 0 0 12px var(--gc); }
+.tv-card { background: linear-gradient(180deg, #16191e, #0f1114); border-radius: 8px; overflow: hidden;
+           box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.05); }
+.tv-table { border-top: 6px solid var(--gc); }
+.tv-th, .tv-row { display: grid; grid-template-columns: 52px 58px 1fr 60px 90px 84px; align-items: center; column-gap: 10px; padding: 0 18px; }
+.tv-th { height: 32px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8d97a6; }
+.tv-th span:nth-child(2) { grid-column: 2 / 4; }
+.tv-th span:nth-child(n+3) { text-align: center; }
+.tv-row { height: 58px; border-top: 1px solid rgba(255,255,255,.06); position: relative; }
+.tv-row .pl { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 19px; background: #262b33; }
+.tv-row .em { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; display: block; background: #0b0d10; }
+.tv-row .nm { font-weight: 700; font-size: 24px; white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tv-row .nm span { overflow: hidden; text-overflow: ellipsis; }
+.tv-row .c { text-align: center; font-weight: 600; font-size: 22px; color: #c9d0da; font-variant-numeric: tabular-nums; }
+.tv-row .pts { text-align: center; font-weight: 900; font-size: 32px; font-variant-numeric: tabular-nums; }
+.badge { flex: none; font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; font-style: normal; }
+.st-go { background: linear-gradient(90deg, rgba(63,185,80,.22), transparent 70%); }
+.st-go::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #3fb950; }
+.st-go .pl { background: #3fb950; color: #06110a; }
+.st-go .badge { background: #3fb950; color: #06110a; }
+.st-home .pl, .st-home .c, .st-home .pts, .st-home .nm span, .st-home .em { opacity: .4; }
+.st-home .em { filter: grayscale(1); }
+.st-home .badge { background: #e5484d; color: #fff; }
+.tv-rem { margin: 8px 4px 0; font-size: 16px; color: #aab3bf; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tv-rem b { color: #8d97a6; font-weight: 700; }
+
+/* все карты — игры по порядку; высота строк подбирается под экран (--rh) */
+.tv-maps-h { font: 800 24px/1 'Inter', 'Fira Sans', sans-serif; text-transform: uppercase; margin: 22px 0 10px 4px; }
+.tv-maps-h small { font-size: 15px; font-weight: 500; color: #8d97a6; text-transform: none; margin-left: 12px; }
+.tv-mh, .tv-g { display: grid; grid-template-columns: 150px minmax(0, 1fr) 250px 250px 170px 90px 104px; align-items: center; column-gap: 16px; padding: 0 20px; }
+.tv-mh { height: 32px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8d97a6; }
+.tv-mh span:nth-child(n+5) { text-align: center; }
+.tv-g .inf { display: flex; justify-content: center; }
+.dm-tools .dbtn.on { background: #f2b33d; border-color: #f2b33d; color: #111; }
+.tv-g { --rh: 64px; height: var(--rh); border-top: 1px solid rgba(255,255,255,.06); border-left: 6px solid var(--gc); box-sizing: border-box; }
+.tv-g .gm b { display: block; font-weight: 800; font-size: calc(var(--rh) * .3); line-height: 1.1; }
+.tv-g .gm span { font-size: max(12px, calc(var(--rh) * .2)); color: #8d97a6; }
+.tv-g .vs { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: calc(var(--rh) * .27); white-space: nowrap; min-width: 0; }
+.tv-g .vs > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tv-g .vs i { font-style: normal; color: #59616d; font-size: .8em; margin: 0 2px; flex: none; }
+.tv-g .vs .w { color: #fff; font-weight: 800; }
+.tv-g .vs .l { color: #8a93a0; }
+.tv-g .mi { width: calc(var(--rh) * .56); height: calc(var(--rh) * .56); border-radius: 5px; object-fit: cover; flex: none; background: #0b0d10; display: block; }
+.tv-g .mi.ini { display: grid; place-items: center; font-weight: 800; color: #8d97a6; }
+.tv-g .map { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tv-g .mw { font-weight: 600; font-size: max(12px, calc(var(--rh) * .22)); color: #c9d0da; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-g .mt { font-weight: 800; font-size: calc(var(--rh) * .38); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tv-g .mt.no { color: #59616d; font-weight: 600; }
+.tv-g .map.empty { color: #59616d; font-size: calc(var(--rh) * .3); }
+.tv-g .sc { text-align: center; font-weight: 900; font-size: calc(var(--rh) * .42); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tv-g .note { font-weight: 600; font-size: max(11px, calc(var(--rh) * .2)); color: #f2b33d; white-space: nowrap; }
+.tv-g .note.warn { color: #ff9f43; }
+.tv-g .pt { text-align: center; font-weight: 900; font-size: calc(var(--rh) * .42); color: #f2b33d; font-variant-numeric: tabular-nums; }
+.tv-g.none .sc, .tv-g.none .pt { color: #59616d; font-weight: 600; }
+.tv-g.live .sc { color: #f2b33d; }
+
+/* эмблема ФЛ справа в шапке */
+.tv-fl { height: 104px; width: auto; display: block; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+
+/* кнопки драфта в строках игр */
+.dbtn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+        height: max(26px, calc(var(--rh, 64px) * .6)); padding: 0 12px; border-radius: 7px;
+        background: #222932; border: 1px solid rgba(255,255,255,.14); color: #e6eaef;
+        font: 700 max(12px, calc(var(--rh, 64px) * .22))/1 'Inter', 'Fira Sans', 'Segoe UI', sans-serif;
+        letter-spacing: .02em; transition: background .15s, border-color .15s; white-space: nowrap; }
+.dbtn svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+.dbtn:hover { background: var(--gc, #3a4350); border-color: var(--gc, #5a6573); color: #fff; }
+.dbtn.on { background: #f2b33d; border-color: #f2b33d; color: #111; }
+
+/* окно драфта */
+.dmodal { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+          background: rgba(4,5,8,.82); backdrop-filter: blur(3px); animation: dmIn .3s ease; }
+@keyframes dmIn { from { opacity: 0; } to { opacity: 1; } }
+.dm-card { background: linear-gradient(180deg, #16191e, #0f1114); border-radius: 12px; border-top: 6px solid var(--gc);
+           box-shadow: 0 30px 80px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.06); padding: 20px 24px 24px; }
+.dm-head { display: flex; align-items: center; gap: 28px; margin-bottom: 16px; --rh: 64px; }
+.dm-t { font: 800 30px/1 'Inter', 'Fira Sans', sans-serif; text-transform: uppercase; }
+.dm-vs { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 20px; }
+.dm-vs i { font-style: normal; color: #6f7884; font-size: 15px; }
+.dm-vs .mi, .dm-res .mi { width: 34px; height: 34px; border-radius: 5px; object-fit: cover; }
+.dm-res { display: flex; align-items: center; gap: 10px; font-size: 19px; color: #c9d0da; padding: 10px 14px; background: rgba(255,255,255,.04); border-radius: 8px; }
+.dm-res b { color: #fff; }
+.dm-tools { margin-left: auto; display: flex; gap: 10px; }
+.dm-img { display: block; width: auto; height: 780px; max-width: 1640px; border-radius: 8px; image-rendering: auto; }
+
+/* ячейка карты: победитель и время слева, кнопка «Драфт» справа — у всех строк на одной линии */
+.tv-g .mapcell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tv-g .mapcell .map { flex: 1; min-width: 0; }
+.tv-g .mapcell .dbtn { margin: 0 auto; }   /* кнопка «Инфо» — посередине свободного места ячейки */
+.dbtn.off { opacity: .28; cursor: default; pointer-events: none; }
+
+/* «WIN 32:16» в окне драфта */
+.dm-res .mi { width: 40px; height: 40px; }
+.dm-win { font: 900 22px/1 'Inter', 'Fira Sans', sans-serif; letter-spacing: .08em; color: #3fb950; }
+.dm-time { font: 800 26px/1 'Inter', 'Fira Sans', sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+.dbtn.dlobby { background: #2b2440; border-color: #6e56cf; }
+.dbtn.dlobby:hover { background: #6e56cf; color: #fff; }
+
+/* кнопка T (состав команды) рядом с названием */
+.tbtn { flex: none; width: 30px; height: 30px; border-radius: 6px; cursor: pointer; display: inline-grid; place-items: center;
+        background: #222932; border: 1px solid rgba(255,255,255,.18); color: #e6eaef; font: 800 16px/1 'Inter', 'Fira Sans', sans-serif; }
+.tbtn:hover { background: var(--gc); border-color: var(--gc); color: #fff; }
+.tbtn.on { background: #f2b33d; border-color: #f2b33d; color: #111; }
+.st-home .tbtn { opacity: .5; }
+
+/* окошко состава рядом с кнопкой T */
+.rpop-back { position: absolute; inset: 0; z-index: 6; background: rgba(4,5,8,.35); }
+.rpop { position: absolute; z-index: 7; padding: 8px; border-radius: 10px; background: #14171c;
+        border-left: 5px solid var(--gc); box-shadow: 0 18px 50px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.08);
+        animation: rpIn .18s ease; }
+.rpop.left { border-left: 0; border-right: 5px solid var(--gc); }
+.rpop::before { content: ''; position: absolute; left: -12px; top: calc(var(--ay, 40px) - 8px);
+                border: 8px solid transparent; border-right: 8px solid var(--gc); border-left: 0; }
+.rpop.left::before { left: auto; right: -12px; border-right: 0; border-left: 8px solid var(--gc); }
+.rpop img { display: block; width: 300px; height: 316px; object-fit: contain; border-radius: 6px; }
+@keyframes rpIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+/* лобби: шапка в три колонки — слева игра, по центру (ровно над «ALL PICK») эмблема победителя и WIN, справа кнопки */
+.dm-card.lobby .dm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 20px; }
+.dm-card.lobby .dm-head > div:first-child { min-width: 0; overflow: hidden; }
+.dm-card.lobby .dm-tools { justify-self: end; margin-left: 0; flex-wrap: wrap; justify-content: flex-end; }
+.dm-mid { display: flex; justify-content: center; }
+.dm-res.big { gap: 14px; padding: 8px 22px 8px 10px; border-radius: 12px; background: rgba(63,185,80,.12); box-shadow: inset 0 0 0 1px rgba(63,185,80,.35); }
+.dm-res.big .mi { width: 64px; height: 64px; border-radius: 8px; }
+.dm-res.big .dm-win { font-size: 34px; letter-spacing: .1em; }
+
+.tv-g .vs .bolt { width: calc(var(--rh, 64px) * .36); height: calc(var(--rh, 64px) * .36); flex: none; fill: #f2b33d; margin-right: -4px; filter: drop-shadow(0 0 6px rgba(242,179,61,.6)); }
+
+/* крупный блок групп: эмблемы в 2 раза больше (46 → 92 px), шапка компактнее, чтобы все 10 игр влезли */
+.tv { padding-top: 22px; }
+.tv-head { margin-bottom: 12px; gap: 20px; }
+.tv-logo { width: 70px; height: 70px; }
+.tv-title { font-size: 26px; }
+.tv-sub { font-size: 44px; margin-top: 6px; }
+.tv-fl { height: 84px; }
+.tv-gname { font-size: 24px; margin-bottom: 8px; }
+.tv-th, .tv-row { grid-template-columns: 52px 100px 1fr 56px 90px 84px; }
+.tv-th { height: 28px; }
+.tv-row { height: 98px; }
+.tv-row .em { width: 92px; height: 92px; border-radius: 10px; }
+.tv-row .pl { width: 40px; height: 40px; font-size: 21px; }
+.tv-row .nm { font-size: 27px; }
+.tv-row .c { font-size: 26px; }
+.tv-row .pts { font-size: 42px; }
+.tv-maps-h { margin: 14px 0 6px 4px; font-size: 22px; }
+.tv-mh { height: 28px; }
+.tv-row .nm { gap: 10px; }
+.tv-row .nm .badge { font-size: 12px; padding: 4px 7px; }
+.tv-row .tbtn { width: 28px; height: 28px; font-size: 14px; }
+.tv-th, .tv-row { column-gap: 8px; padding: 0 14px; grid-template-columns: 46px 98px 1fr 44px 76px 70px; }
+
+/* без номеров мест в группах */
+.tv-th, .tv-row { grid-template-columns: 98px 1fr 44px 76px 70px; }
+.tv-th span:nth-child(1) { grid-column: 1 / 3; }
+.tv-th span:nth-child(2) { grid-column: auto; }
+.tv-th span:nth-child(n+2) { text-align: center; }
+
+/* «Все карты» — крупнее текст и эмблемы */
+.tv-g .gm b { font-size: calc(var(--rh) * .4); }
+.tv-g .gm span { font-size: max(13px, calc(var(--rh) * .28)); }
+.tv-g .vs { font-size: calc(var(--rh) * .38); gap: 12px; }
+.tv-g .mi { width: calc(var(--rh) * .82); height: calc(var(--rh) * .82); }
+.tv-g .mw { font-size: max(13px, calc(var(--rh) * .3)); }
+.tv-g .mt { font-size: calc(var(--rh) * .48); }
+.tv-g .sc, .tv-g .pt { font-size: calc(var(--rh) * .6); }
+.tv-g .vs .bolt { width: calc(var(--rh) * .45); height: calc(var(--rh) * .45); }
+.tv-g .dbtn { font-size: max(13px, calc(var(--rh) * .3)); height: calc(var(--rh) * .78); }
+.tv-mh { font-size: 14px; }
+
+/* игра «не в зачёт» */
+.tv-g.off .vs, .tv-g.off .mapcell, .tv-g.off .sc { opacity: .55; }
+.tv-g .offtxt { font-size: max(12px, calc(var(--rh) * .26)); font-weight: 700; color: #8d97a6; letter-spacing: .02em; white-space: nowrap; }
+.tv-g.none .pt .offtxt { color: #8d97a6; }
+
+/* окно «Инфо» одного размера для драфтов и лобби: кнопки всегда на одном месте, картинка вписывается в рамку */
+.dm-card { width: 1760px; box-sizing: border-box; }
+.dm-head, .dm-card.lobby .dm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 20px; height: 88px; align-items: center; margin-bottom: 16px; }
+.dm-head > div:first-child { min-width: 0; overflow: hidden; }
+.dm-tools, .dm-card.lobby .dm-tools { justify-self: end; margin-left: 0; flex-wrap: nowrap; justify-content: flex-end; }
+.dm-img { width: 100%; height: 780px; max-width: none; object-fit: contain; background: #08090b; }
+
+/* вылетевшие: красная подсветка строки вместо серой; эмблема остаётся серой */
+.st-home { background: linear-gradient(90deg, rgba(229,72,77,.24), transparent 70%); }
+.st-home::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #e5484d; }
+.st-home .pl, .st-home .c, .st-home .pts, .st-home .nm span { opacity: 1; }
+.st-home .em { opacity: .45; filter: grayscale(1); }
