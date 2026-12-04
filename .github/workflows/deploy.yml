@@ -31,23 +31,40 @@ jobs:
             exit 1
           fi
 
-      - name: Выкладка по FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          # шифрованное соединение; FTP_SERVER = ftp.fiatlab.com (адрес сайта за CDN FTP не принимает)
-          protocol: ftps
-          # сертификат FTP-сервера Hostinger может быть выписан на другое имя
-          security: loose
-          # FTP-аккаунт уже открывается в папке сайта
-          server-dir: ./
-          # папку data/ (база, ключ ведущего, картинки драфтов) выкладка не трогает никогда
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            data/**
-            README.md
-            НАСТРОЙКА.md
+      - name: Установка lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      # Выкладка по FTPS через lftp. Заливает новые и изменённые файлы, ничего на сервере не удаляет.
+      # Папку data/ (база, ключ ведущего, картинки драфтов) не трогает никогда.
+      # FTP_SERVER = ftp.fiatlab.com (адрес сайта ведёт на CDN, он FTP не принимает).
+      - name: Выкладка по FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          cat > "$RUNNER_TEMP/lftp.cmd" <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          set ftp:passive-mode true
+          set net:timeout 20
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          set cmd:fail-exit true
+          open --env-password -u "$FTP_USERNAME" "$FTP_SERVER"
+          mirror --reverse --verbose --parallel=3 --no-perms \
+            --exclude '^\.git(/|$)' --exclude '^\.github/' --exclude '^\.gitignore$' \
+            --exclude '^data/' --exclude '^README\.md$' --exclude '^НАСТРОЙКА\.md$' \
+            ./ ./
+          bye
+          EOF
+          if lftp -f "$RUNNER_TEMP/lftp.cmd" > "$RUNNER_TEMP/out.txt" 2>&1; then
+            cat "$RUNNER_TEMP/out.txt"
+            echo "::notice::Выкладка прошла: $(grep -c '^Transferring' "$RUNNER_TEMP/out.txt" || true) файлов залито"
+          else
+            cat "$RUNNER_TEMP/out.txt"
+            # последние строки ошибки — в краткий отчёт запуска (секреты GitHub сам заменяет на ***)
+            echo "::error::$(tail -n 6 "$RUNNER_TEMP/out.txt" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
